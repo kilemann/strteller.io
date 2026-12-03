@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Størrelsen teller</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&family=VT323&family=Comic+Neue:wght@400;700&display=swap">
 <style>
 /* Layout: ett instrumentpanel-kort, måler øverst, avlesninger under, statuslinje for tilkoblingstype */
 :root{
   --bg:#0b1015; --panel:#141b22; --ink:#e7edf2; --muted:#8a99a6; --line:#26313b;
   --dl:#3d9bff; --ul:#a07bff; --ok:#3fbf74; --warn:#e3a33a; --bad:#ef5d5d;
+  --needle:var(--ink); --on:#fff; --solid:var(--panel); --radius:14px;
   --display:"Barlow Condensed","Arial Narrow",sans-serif;
   --body:"IBM Plex Sans",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,monospace;
@@ -23,11 +24,11 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);
 main{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 header h1{font:700 2rem/1 var(--display);letter-spacing:.02em;margin:0;text-transform:uppercase}
 header p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
-.status{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:.9rem}
+.status{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:min(10px,var(--radius));background:var(--panel);font-size:.9rem}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
 .status.ok .dot{background:var(--ok)} .status.warn .dot{background:var(--warn)} .status.bad .dot{background:var(--bad)}
 .status label{display:flex;gap:6px;align-items:center;margin-top:6px;cursor:pointer}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;gap:14px}
 svg{width:100%;height:auto;display:block}
 .tick{fill:var(--muted);font:500 13px var(--mono)}
 .big{fill:var(--ink);font:700 64px var(--display)}
@@ -43,7 +44,7 @@ svg{width:100%;height:auto;display:block}
 .ro b{font:700 clamp(1.3rem,6vw,1.7rem)/1.1 var(--display);font-variant-numeric:tabular-nums}
 .ro small{color:var(--muted);font-family:var(--mono);font-size:.75rem}
 .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-button{font:600 1rem var(--body);border-radius:10px;padding:12px 16px;border:1px solid var(--dl);background:var(--dl);color:#fff;cursor:pointer;flex:1}
+button{font:600 1rem var(--body);border-radius:min(10px,var(--radius));padding:12px 16px;border:1px solid var(--dl);background:var(--dl);color:var(--on);cursor:pointer;flex:1}
 button:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible{outline:3px solid var(--ul);outline-offset:2px}
 .info{margin:0;display:grid;gap:6px;padding:12px 0;border-block:1px solid var(--line)}
@@ -62,7 +63,7 @@ button:focus-visible{outline:3px solid var(--ul);outline-offset:2px}
 .ai-modal{position:fixed;inset:0;z-index:1000;background:rgba(8,12,24,.6);display:grid;place-items:center;
   padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .ai-modal[hidden]{display:none!important}
-.ai-box{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:100%;max-width:580px;max-height:100%;overflow:auto;
+.ai-box{background:var(--solid);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:100%;max-width:580px;max-height:100%;overflow:auto;
   box-sizing:border-box;padding:18px 22px 22px;box-shadow:0 24px 70px rgba(0,0,0,.35);text-align:left;font-family:var(--body)}
 .ai-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
 .ai-head h2{margin:0;font:700 22px/1.2 var(--display);text-transform:none;letter-spacing:0;color:var(--ink)}
@@ -74,12 +75,87 @@ button:focus-visible{outline:3px solid var(--ul);outline-offset:2px}
 .ai-box a{color:var(--dl)}
 .ai-vlog{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px;line-height:1.5}
 .ai-vlog b{font:500 13px var(--mono);white-space:nowrap}
+
+/* ================= Skins =================
+   Mørk er standard (:root over). De andre overstyrer bare tokens, pluss litt pynt der skinet trenger det.
+   Valgt skin står i <html data-skin="..."> og huskes i localStorage. */
+
+/* ---- Lys ---- */
+:root[data-skin="light"]{
+  --bg:#eef1f4; --panel:#ffffff; --ink:#16202a; --muted:#5d6b78; --line:#d5dce3;
+  --dl:#0a7cff; --ul:#7a3ff2; --ok:#1a8f4c; --warn:#b86e00; --bad:#c62f2f; color-scheme:light}
+
+/* ---- Bilsport: karbonfiber, rød nål og rødt felt over 500 ---- */
+:root[data-skin="sport"]{
+  --bg:#0b0b0d; --panel:#141417; --ink:#f4f4f6; --muted:#8e8e98; --line:#2b2b31;
+  --dl:#ff3b1f; --ul:#ffb000; --ok:#36d26a; --warn:#ffb000; --bad:#ff3b1f; --needle:#ff3b1f; --radius:6px}
+[data-skin="sport"] body{background:
+  repeating-linear-gradient(45deg,#121215 0 6px,#0b0b0d 6px 12px)}
+[data-skin="sport"] header h1,[data-skin="sport"] .big,[data-skin="sport"] .ro b{font-style:italic}
+[data-skin="sport"] .panel{border-top:3px solid var(--dl)}
+[data-skin="sport"] #track{stroke:#24242a}
+[data-skin="sport"] #redline{display:inline}
+
+/* ---- Terminal: grønn fosfor og skannelinjer ---- */
+:root[data-skin="terminal"]{
+  --bg:#020602; --panel:#051005; --ink:#46ff78; --muted:#25a548; --line:#0f3a1a;
+  --dl:#46ff78; --ul:#b9ff4a; --ok:#46ff78; --warn:#ffd23a; --bad:#ff5a4d; --on:#021a08; --radius:0px;
+  --display:"VT323",ui-monospace,monospace; --body:"VT323",ui-monospace,monospace; --mono:"VT323",ui-monospace,monospace}
+[data-skin="terminal"] body{font-size:19px;text-shadow:0 0 6px rgba(70,255,120,.45)}
+[data-skin="terminal"] body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:999;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+[data-skin="terminal"] svg text{filter:drop-shadow(0 0 3px rgba(70,255,120,.6))}
+[data-skin="terminal"] .big{font-size:60px}
+[data-skin="terminal"] .unit,[data-skin="terminal"] .phase{font-size:16px}
+[data-skin="terminal"] header h1::before{content:"> "}
+[data-skin="terminal"] header h1::after{content:"_";animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ---- Rainbow: som tulletemaet i PLC SignalScope (pastell regnbue, Comic Sans, emoji) ---- */
+:root[data-skin="rainbow"]{
+  --bg:#ffd6ec; --panel:rgba(255,255,255,.72); --solid:#fff7fc; --ink:#3d1652; --muted:#8a4f9e; --line:#f2c6e6;
+  --dl:#ff2d95; --ul:#8b00ff; --ok:#14b84a; --warn:#ff8a00; --bad:#ff0000; --needle:#ff2d95; --radius:22px;
+  --display:"Comic Sans MS","Comic Neue","Chalkboard SE",cursive;
+  --body:"Comic Sans MS","Comic Neue","Chalkboard SE",cursive;
+  --mono:"Comic Sans MS","Comic Neue","Chalkboard SE",cursive; color-scheme:light}
+:root[data-skin="rainbow"]{min-height:100%;background:linear-gradient(135deg,#ffc2e2,#ffd6a8,#fff6b0,#c4ffd9,#bdeeff,#d6c8ff,#ffb8f0)}
+[data-skin="rainbow"] body{background:transparent}
+[data-skin="rainbow"] .panel,[data-skin="rainbow"] .status{backdrop-filter:blur(6px);border-width:2px}
+[data-skin="rainbow"] header h1{text-transform:none;font-size:1.8rem}
+[data-skin="rainbow"] header h1::before{content:"🦄 "}
+[data-skin="rainbow"] #arc{stroke:url(#rbArc)}
+[data-skin="rainbow"] #track{stroke:url(#rbTrack)}
+[data-skin="rainbow"] .ro:nth-child(1){border-color:#ff8a00} [data-skin="rainbow"] .ro:nth-child(2){border-color:#14e81e}
+[data-skin="rainbow"] .ro:nth-child(3){border-color:#00c8ff} [data-skin="rainbow"] .ro:nth-child(4){border-color:#8b00ff}
+[data-skin="rainbow"] .ro:nth-child(1) span::before{content:"⭐ "} [data-skin="rainbow"] .ro:nth-child(2) span::before{content:"🦋 "}
+[data-skin="rainbow"] .ro:nth-child(3) span::before{content:"💖 "} [data-skin="rainbow"] .ro:nth-child(4) span::before{content:"✨ "}
+[data-skin="rainbow"] .status.ok #statusText::after{content:" 💖"}
+[data-skin="rainbow"] .status.bad #statusText::after{content:" 😿"}
+[data-skin="rainbow"] #go{border:0;background:linear-gradient(90deg,#ff0000,#ff8a00,#ffe600,#14e81e,#00c8ff,#0050ff,#8b00ff);
+  text-shadow:0 1px 2px rgba(0,0,0,.45);font-weight:700}
+[data-skin="rainbow"] #go::before{content:"🦄 "}
+[data-skin="rainbow"] .when::before{content:"🌸 "}
+[data-skin="rainbow"] #deco{display:block}
+
+/* Pynt bak alt innhold (bare Rainbow) */
+#deco{display:none;position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+#deco span{position:absolute;font-size:var(--s,34px);opacity:.38;transform:rotate(var(--r,0deg))}
+#redline{display:none}
+
+/* ---- Skinvelger ---- */
+.skins{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.skins > span{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.skin{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 7px;
+  border:1.5px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font:600 .85rem var(--body)}
+.skin i{width:18px;height:18px;border-radius:50%;flex:none;border:1px solid rgba(128,128,128,.45)}
+.skin[aria-checked="true"]{border-color:var(--dl);box-shadow:0 0 0 2px var(--dl) inset}
+.skin:focus-visible{outline:2px solid var(--dl);outline-offset:2px}
 </style>
 </head>
 <body>
 <main>
   <header>
-    <div class="ai-row"><h1>Størrelsen teller<span class="ai-ver">v1.7.0</span></h1><button type="button" class="ai-btn" id="aiBtn" aria-label="Om appen og hjelp" title="Om appen og hjelp" aria-haspopup="dialog">i</button></div>
+    <div class="ai-row"><h1>Størrelsen teller<span class="ai-ver">v1.8.0</span></h1><button type="button" class="ai-btn" id="aiBtn" aria-label="Om appen og hjelp" title="Om appen og hjelp" aria-haspopup="dialog">i</button></div>
     <p>Måler nedlasting og opplasting på linja di. Kun på WiFi eller kabel.</p>
   </header>
 
@@ -90,13 +166,25 @@ button:focus-visible{outline:3px solid var(--ul);outline-offset:2px}
 
   <section class="panel">
     <svg viewBox="26 24 268 236" aria-label="Speedometer">
+      <defs>
+        <linearGradient id="rbArc" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="280" y2="0">
+          <stop offset="0" stop-color="#ff0000"/><stop offset=".17" stop-color="#ff8a00"/><stop offset=".33" stop-color="#ffe600"/>
+          <stop offset=".5" stop-color="#14e81e"/><stop offset=".67" stop-color="#00c8ff"/><stop offset=".83" stop-color="#0050ff"/>
+          <stop offset="1" stop-color="#8b00ff"/>
+        </linearGradient>
+        <linearGradient id="rbTrack" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="280" y2="0">
+          <stop offset="0" stop-color="#ffc2e2"/><stop offset=".33" stop-color="#fff6b0"/><stop offset=".5" stop-color="#c4ffd9"/>
+          <stop offset=".67" stop-color="#bdeeff"/><stop offset="1" stop-color="#d6c8ff"/>
+        </linearGradient>
+      </defs>
       <path id="track" fill="none" stroke="var(--line)" stroke-width="14" stroke-linecap="round"/>
+      <path id="redline" fill="none" stroke="#ff3b1f" stroke-opacity=".45" stroke-width="14"/>
       <path id="arc" fill="none" stroke="var(--dl)" stroke-width="14" stroke-linecap="round"/>
       <g id="ticks"></g>
       <g id="needle" style="transform-origin:160px 160px">
-        <path d="M156 160 L160 62 L164 160 Z" fill="var(--ink)"/>
+        <path d="M156 160 L160 62 L164 160 Z" fill="var(--needle)"/>
       </g>
-      <circle cx="160" cy="160" r="9" fill="var(--ink)"/>
+      <circle cx="160" cy="160" r="9" fill="var(--needle)"/>
       <text id="phase" class="phase" x="160" y="120" text-anchor="middle">Klar</text>
       <text id="big" class="big" x="160" y="236" text-anchor="middle">0</text>
       <text class="unit" x="160" y="256" text-anchor="middle">MBIT/S</text>
@@ -121,7 +209,17 @@ button:focus-visible{outline:3px solid var(--ul);outline-offset:2px}
     </div>
     <div class="log" id="log"></div>
   </section>
+
+  <div class="skins" id="skins" role="radiogroup" aria-label="Skin"><span>Skin</span></div>
 </main>
+
+<div id="deco" aria-hidden="true">
+  <span style="left:4%;top:8%;--r:-12deg">🦄</span><span style="left:84%;top:5%;--s:44px">🌈</span>
+  <span style="left:90%;top:38%;--r:14deg;--s:28px">⭐</span><span style="left:2%;top:46%;--s:30px">💖</span>
+  <span style="left:78%;top:70%;--r:-8deg;--s:40px">🦋</span><span style="left:8%;top:78%;--s:38px">🌸</span>
+  <span style="left:46%;top:92%;--s:26px">✨</span><span style="left:62%;top:20%;--s:22px">🍭</span>
+  <span style="left:30%;top:3%;--s:24px">✨</span><span style="left:92%;top:90%;--s:30px">🦄</span>
+</div>
 
 <div class="ai-modal" id="aiInfo" hidden>
   <div class="ai-box" role="dialog" aria-modal="true" aria-labelledby="aiTitle">
@@ -131,6 +229,7 @@ button:focus-visible{outline:3px solid var(--ul);outline-offset:2px}
       <li>Koble til <b>WiFi eller kabel</b> og trykk <b>Start</b>. En måling tar rundt et halvt minutt.</li>
       <li>Trykk <b>Stopp</b> for å avbryte. Etter en måling er det en kort pause før neste kan startes.</li>
       <li>Siste resultat huskes på denne enheten, med tidspunkt.</li>
+      <li>Velg utseende under <b>Skin</b> nederst: Mørk, Lys, Bilsport, Terminal eller Rainbow. Valget huskes.</li>
     </ul>
     <h3>Hva tallene betyr</h3>
     <ul>
@@ -146,6 +245,7 @@ button:focus-visible{outline:3px solid var(--ul);outline-offset:2px}
     <p>Målingen går mot Cloudflares fartstest-servere. Server, leverandør og IP-adresse som vises, kommer fra Cloudflare. Ingenting lagres andre steder enn på denne enheten.</p>
     <h3>Versjoner</h3>
     <div class="ai-vlog">
+        <b>v1.8.0</b><span>Fem skins: Mørk, Lys, Bilsport, Terminal og Rainbow. Valget huskes.</span>
         <b>v1.7.0</b><span>Navn, versjon og info-knapp øverst til venstre, som i de andre appene.</span>
         <b>v1.6.0</b><span>Måleren tåler ugyldige verdier og viser 0 i stedet for «NaN» eller fullt utslag. Automatiske tester.</span>
         <b>v1.5.0</b><span>Nytt navn: Størrelsen teller (tidligere Linjemåler).</span>
@@ -165,7 +265,8 @@ button:focus-visible{outline:3px solid var(--ul);outline-offset:2px}
 
 
 <script>
-/* Størrelsen teller v1.7.0  (tidligere Linjemåler)
+/* Størrelsen teller v1.8.0  (tidligere Linjemåler)
+   1.8.0  Fem skins (Mørk, Lys, Bilsport, Terminal, Rainbow) med velger nederst; valget huskes i localStorage
    1.7.0  Navn, versjon og info-knapp (i) øverst til venstre med bruksanvisning og versjonsliste
    1.6.0  Måleren tåler ugyldige verdier (NaN, uendelig, negative): viser 0 i stedet for «NaN» eller fullt utslag.
           Automatiske tester lagt til for måler, tilkobling, ping, nedlasting, opplasting og pauser
@@ -180,7 +281,7 @@ button:focus-visible{outline:3px solid var(--ul);outline-offset:2px}
    1.2.0  Kun Cloudflare, serverinfo (server, leverandør, IP)
    1.1.0  Fast dark mode, tall flyttet under nåla
    1.0.0  Første versjon: speedometer, ping/ned/opp, sperre for mobilnett */
-const VERSION = "1.7.0";
+const VERSION = "1.8.0";
 // ---------- Servere ----------
 const SRV = {
   name: "Cloudflare",
@@ -240,6 +341,36 @@ function setGauge(v, color){
   $("big").textContent = v >= 100 ? Math.round(v) : v.toFixed(1);
 }
 setGauge(0);
+// rødt felt fra 500 til 1000 (vises bare i Bilsport)
+(function(){
+  const f0 = valToFrac(500), e0 = A0 + (A1-A0)*f0, [x0,y0] = pt(e0,R), [x1,y1] = pt(A1,R);
+  $("redline").setAttribute("d", `M${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1}`);
+})();
+
+// ---------- Skins ----------
+const SKINS = [
+  { id:"dark",     name:"Mørk",     swatch:"#0b1015" },
+  { id:"light",    name:"Lys",      swatch:"#eef1f4" },
+  { id:"sport",    name:"Bilsport", swatch:"linear-gradient(135deg,#141417 50%,#ff3b1f 50%)" },
+  { id:"terminal", name:"Terminal", swatch:"#46ff78" },
+  { id:"rainbow",  name:"Rainbow",  swatch:"conic-gradient(#ff0000,#ff8a00,#ffe600,#14e81e,#00c8ff,#0050ff,#8b00ff,#ff0000)" },
+];
+const SKIN_KEY = "strteller.skin";
+function applySkin(id){
+  if (!SKINS.some(s => s.id === id)) id = "dark";
+  document.documentElement.setAttribute("data-skin", id);
+  $("skins").innerHTML = '<span>Skin</span>' + SKINS.map(s =>
+    `<button type="button" class="skin" role="radio" data-skin="${s.id}" aria-checked="${s.id === id}"><i style="background:${s.swatch}"></i>${s.name}</button>`).join("");
+  try { localStorage.setItem(SKIN_KEY, id); } catch {}
+  return id;
+}
+let skin = "dark";
+try { skin = localStorage.getItem(SKIN_KEY) || "dark"; } catch {}
+skin = applySkin(skin);
+$("skins").addEventListener("click", e => {
+  const b = e.target && e.target.closest && e.target.closest("[data-skin]");
+  if (b) skin = applySkin(b.getAttribute("data-skin"));
+});
 
 // ---------- Tilkoblingstype ----------
 const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;

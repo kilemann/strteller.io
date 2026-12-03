@@ -1,6 +1,6 @@
-# Størrelsen teller v1.7.0
+# Størrelsen teller v1.8.0
 
-Måler nedlasting, opplasting, ping og jitter på linja di mot Cloudflare. Kun på WiFi eller kabel: testen sperres på mobilnett.
+Måler nedlasting, opplasting, ping og jitter på linja di mot Cloudflare. Kun på WiFi eller kabel: testen sperres på mobilnett. Fem skins å velge mellom.
 
 Appen er én fil, `index.html`, uten byggesteg.
 
@@ -24,6 +24,7 @@ Krever Node 22 eller nyere. Ingen avhengigheter.
 Ved ny versjon: skriv testen først, endre så appen, og oppdater versjon i `package.json`, overskriften, `VERSION`, endringsloggen øverst i skriptet og lista under.
 
 ## Versjoner
+- **1.8.0** – Fem skins: Mørk, Lys, Bilsport, Terminal og Rainbow (som tulletemaet i PLC SignalScope). Valget huskes.
 - **1.7.0** – Navn, versjon og info-knapp (i) øverst til venstre med bruksanvisning og versjonsliste.
 - **1.6.0** – Måleren tåler ugyldige verdier (NaN, uendelig, negative) og viser 0 i stedet for «NaN» eller fullt utslag. Automatiske tester lagt til.
 - **1.5.0** – Nytt navn: Størrelsen teller (tidligere Linjemåler).
